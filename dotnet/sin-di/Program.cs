@@ -1,0 +1,83 @@
+using System.Text;
+using Pagath.Sdk;
+
+// Sin inyección de dependencias: el cliente y el verificador se construyen a mano.
+var builder = WebApplication.CreateBuilder(args);
+string Required(string key) => builder.Configuration[key] ?? throw new InvalidOperationException($"Falta {key}");
+
+using var client = new PagathClient(new PagathOptions
+{
+    Environment = PagathEnvironment.Sandbox,
+    ClientId = Required("PAGATH_CLIENT_ID"),
+    ClientSecret = Required("PAGATH_CLIENT_SECRET"),
+    Scopes = ["payments:read", "payments:write"],
+});
+var verifier = new PagathWebhookVerifier(Required("PAGATH_WEBHOOK_SECRET"));
+
+var app = builder.Build();
+
+// Demostración para un solo proceso. En producción, guarda el eventId y el cambio de negocio en la misma transacción.
+var processed = new HashSet<string>(StringComparer.Ordinal);
+
+app.MapPost("/webhooks/pagath", async Task<IResult> (HttpRequest request, CancellationToken ct) =>
+{
+    PagathWebhookEvent message;
+    try
+    {
+        // Se verifica el cuerpo en crudo: reserializar el JSON rompería la firma.
+        using var reader = new StreamReader(request.Body, new UTF8Encoding(false, true), false, leaveOpen: true);
+        var rawBody = await reader.ReadToEndAsync(ct);
+        var headers = request.Headers.ToDictionary(h => h.Key, h => h.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+        message = verifier.Verify(rawBody, headers);
+    }
+    catch (Exception error) when (error is PagathWebhookVerificationException or PagathUnsupportedSchemaVersionException or DecoderFallbackException)
+    {
+        return Results.BadRequest();
+    }
+
+    lock (processed)
+    {
+        // Un reintento llega con el mismo eventId: se confirma sin repetir el efecto.
+        if (processed.Add(message.EventId))
+        {
+            switch (message)
+            {
+                case PaymentWebhookEvent payment:
+                    app.Logger.LogInformation("Orden {OrderId}: {PaymentStatus}", payment.Data.OrderId, payment.Data.PaymentStatus);
+                    break;
+                case RefundWebhookEvent refund:
+                    app.Logger.LogInformation("Devolución {RefundId}: {RefundStatus}", refund.Data.RefundId, refund.Data.RefundStatus);
+                    break;
+                case UnknownWebhookEvent unknown:
+                    app.Logger.LogInformation("Tipo de webhook no reconocido: {EventType}", unknown.EventType);
+                    break;
+            }
+        }
+    }
+    return Results.NoContent();
+});
+
+await app.StartAsync();
+
+var gateways = await client.Gateways.ListAsync();
+var gateway = builder.Configuration["PAGATH_GATEWAY"] ?? gateways.FirstOrDefault()?.Gateway;
+if (gateway is null || !gateways.Any(item => item.Gateway == gateway))
+    throw new InvalidOperationException("La pasarela no está disponible para esta aplicación.");
+
+var created = await client.Orders.CreateAsync(new CreateOrderRequest<PhoneData>
+{
+    Gateway = gateway,
+    Reference = Required("PAGATH_REFERENCE"),
+    Amount = 1.00m, // Importe mínimo: el sandbox de Transfermóvil cobra de verdad.
+    WebhookTarget = builder.Configuration["PAGATH_WEBHOOK_TARGET"],
+    GatewayData = new PhoneData(Required("PAGATH_PHONE")),
+});
+Console.WriteLine($"Creación: {created.Outcome}; id: {created.Resource.Id}");
+if (created.Resource.Link is not null) Console.WriteLine($"URL de la pasarela: {created.Resource.Link}");
+if (created.Resource.QrCode is not null) Console.WriteLine($"QR de pago: {created.Resource.QrCode}");
+var current = (await client.Orders.GetAsync(created.Resource.Id)).Resource;
+Console.WriteLine($"Orden {current.Id}: creación {current.CreationStatus}, pago {current.PaymentStatus}");
+
+await app.WaitForShutdownAsync();
+
+public sealed record PhoneData(string Phone);

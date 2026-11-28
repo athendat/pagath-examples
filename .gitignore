@@ -1,0 +1,10 @@
+bin/
+obj/
+__pycache__/
+*.pyc
+.env
+.env.*
+nuget.config
+*.nupkg
+.vs/
+.idea/

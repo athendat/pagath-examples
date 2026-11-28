@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ejemplos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Compilar los ejemplos .NET contra NuGet
+        run: |
+          set -euo pipefail
+          dotnet build dotnet/sin-di --configuration Release
+          dotnet build dotnet/con-di --configuration Release
+      - name: Comprobar la sintaxis del recorrido HTTP
+        run: python3 -m py_compile http/recorrido.py http/receptor.py
