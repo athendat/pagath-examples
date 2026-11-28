@@ -7,13 +7,16 @@ Ejemplos ejecutables del recorrido de sandbox: obtener un token, consultar las p
 | `http/` | Recorrido HTTP (`recorrido.py`) y receptor de webhooks (`receptor.py`) con Python 3, sin dependencias. |
 | `dotnet/sin-di/` | .NET con `PagathClient` y `PagathWebhookVerifier` construidos a mano, más receptor de webhooks. |
 | `dotnet/con-di/` | .NET con `AddPagath` y `AddPagathWebhooks`, más receptor de webhooks. |
+| `typescript/express/` | TypeScript con Express y `PagathWebhookVerifier`: recorrido de sandbox y receptor de webhooks. |
+| `typescript/nestjs/` | TypeScript con NestJS y `PagathWebhookVerifier`: recorrido de sandbox y receptor de webhooks. |
 
 ## Requisitos
 
 - Credenciales de sandbox y secreto de firma `whsec_`, que entrega el Administrador de Pagath (ver Primeros pasos).
-- Python 3 para `http/`; .NET SDK 10 para `dotnet/`.
+- Python 3 para `http/`; .NET SDK 10 para `dotnet/`; Node 22 o superior para `typescript/`.
 - Una URL HTTPS pública que enrute al receptor local, configurada como destino del webhook de tu aplicación.
 - Los ejemplos .NET usan el paquete `Pagath.Sdk` `0.1.0-alpha` de NuGet.
+- Los ejemplos TypeScript usan el paquete `@athendat/pagath-sdk` `0.1.0-alpha` de npm.
 
 ## Variables de entorno
 
@@ -22,7 +25,7 @@ Ejemplos ejecutables del recorrido de sandbox: obtener un token, consultar las p
 | `PAGATH_CLIENT_ID`, `PAGATH_CLIENT_SECRET` | Credenciales de la aplicación conectada. |
 | `PAGATH_WEBHOOK_SECRET` | Secreto de firma `whsec_...` de los webhooks. |
 | `PAGATH_REFERENCE` | Referencia única de la orden (hasta 20 caracteres); cámbiala en cada ejecución. |
-| `PAGATH_PHONE` | Teléfono de prueba para Transfermóvil. |
+| `PAGATH_PHONE` | Teléfono de prueba. Solo se envía y solo se exige si la pasarela elegida lo declara en su `gatewayData` (Transfermóvil sí; EnZona no). |
 | `PAGATH_GATEWAY` | Opcional. Pasarela de `GET /v1/payments/gateways`; por defecto, la primera disponible. |
 | `PAGATH_WEBHOOK_TARGET` | Opcional. Target del destino de webhook; omítelo si tu aplicación tiene uno solo. |
 
@@ -38,6 +41,12 @@ python3 http/recorrido.py
 # .NET (el receptor escucha en ASPNETCORE_URLS)
 export ASPNETCORE_URLS='http://127.0.0.1:8080'
 dotnet run --project dotnet/sin-di   # o dotnet/con-di
+
+# TypeScript (el receptor escucha en PORT, 8080 por defecto)
+cd typescript/express   # o typescript/nestjs
+npm install
+npm run build
+npm start
 ```
 
 Atención: el sandbox de Transfermóvil cobra de verdad, por eso los ejemplos usan el importe mínimo, 1.00.

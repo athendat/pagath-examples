@@ -42,7 +42,8 @@ def main():
     headers = {'Authorization': 'Bearer ' + obtener_token('payments:read payments:write')}
     gateways = solicitar(api + '/v1/payments/gateways', headers=headers)
     print('Pasarelas disponibles:', json.dumps(gateways, ensure_ascii=False))
-    disponibles = [g['gateway'] for g in gateways['gateways']]
+    por_nombre = {g['gateway']: g for g in gateways['gateways']}
+    disponibles = list(por_nombre)
     gateway = os.environ.get('PAGATH_GATEWAY') or (disponibles[0] if disponibles else None)
     if gateway not in disponibles:
         raise SystemExit('La pasarela no está disponible para esta aplicación.')
@@ -52,7 +53,9 @@ def main():
         # Importe mínimo: el sandbox de Transfermóvil cobra de verdad.
         'amount': 1.00,
     }
-    if os.environ.get('PAGATH_PHONE'):
+    # El teléfono solo se envía si la pasarela elegida lo declara en su gatewayData (EnZona no lo declara).
+    declara_telefono = any(c['name'] == 'phone' for c in por_nombre[gateway].get('gatewayData', []))
+    if declara_telefono:
         order['gatewayData'] = {'phone': os.environ['PAGATH_PHONE']}
     if os.environ.get('PAGATH_WEBHOOK_TARGET'):
         order['webhookTarget'] = os.environ['PAGATH_WEBHOOK_TARGET']

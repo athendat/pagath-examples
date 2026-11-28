@@ -8,3 +8,5 @@ nuget.config
 *.nupkg
 .vs/
 .idea/
+node_modules/
+dist/
