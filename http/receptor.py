@@ -8,7 +8,7 @@ import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 
-def verificar(raw, headers, secret, now=None):
+def verify(raw, headers, secret, now=None):
     try:
         if not secret.startswith('whsec_'):
             return False
@@ -31,10 +31,10 @@ def verificar(raw, headers, secret, now=None):
         return False
 
 
-class Receptor(BaseHTTPRequestHandler):
+class Receiver(BaseHTTPRequestHandler):
     def do_POST(self):
         raw = self.rfile.read(int(self.headers.get('Content-Length', '0')))
-        if not verificar(raw, self.headers, os.environ['PAGATH_WEBHOOK_SECRET']):
+        if not verify(raw, self.headers, os.environ['PAGATH_WEBHOOK_SECRET']):
             self.send_response(401)
             self.end_headers()
             return
@@ -52,4 +52,4 @@ class Receptor(BaseHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    HTTPServer(('127.0.0.1', 8080), Receptor).serve_forever()
+    HTTPServer(('127.0.0.1', 8080), Receiver).serve_forever()

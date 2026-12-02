@@ -1,38 +1,38 @@
 import { PagathClient } from '@athendat/pagath-sdk';
 
-function requerida(nombre: string): string {
-  const valor = process.env[nombre];
-  if (!valor) throw new Error(`Falta ${nombre}`);
-  return valor;
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`Falta ${name}`);
+  return value;
 }
 
-export function crearCliente(): PagathClient {
+export function createClient(): PagathClient {
   return new PagathClient({
     environment: 'sandbox',
-    clientId: requerida('PAGATH_CLIENT_ID'),
-    clientSecret: requerida('PAGATH_CLIENT_SECRET'),
+    clientId: required('PAGATH_CLIENT_ID'),
+    clientSecret: required('PAGATH_CLIENT_SECRET'),
     scopes: ['payments:read', 'payments:write'],
   });
 }
 
-export async function ejecutarRecorrido(client: PagathClient): Promise<void> {
+export async function runWalkthrough(client: PagathClient): Promise<void> {
   const gateways = await client.gateways.list();
-  const nombre = process.env.PAGATH_GATEWAY ?? gateways[0]?.gateway;
-  const elegida = gateways.find(item => item.gateway === nombre);
-  if (!elegida) throw new Error('La pasarela no está disponible para esta aplicación.');
+  const name = process.env.PAGATH_GATEWAY ?? gateways[0]?.gateway;
+  const selected = gateways.find(item => item.gateway === name);
+  if (!selected) throw new Error('La pasarela no está disponible para esta aplicación.');
 
   // El teléfono solo se envía si la pasarela elegida lo declara en su gatewayData (EnZona no lo declara).
-  const declaraTelefono = elegida.gatewayData.some(campo => campo.name === 'phone');
-  const creada = await client.orders.create({
-    gateway: elegida.gateway,
-    reference: requerida('PAGATH_REFERENCE'),
+  const declaresPhone = selected.gatewayData.some(field => field.name === 'phone');
+  const created = await client.orders.create({
+    gateway: selected.gateway,
+    reference: required('PAGATH_REFERENCE'),
     amount: 1.0, // Importe mínimo: el sandbox de Transfermóvil cobra de verdad.
     ...(process.env.PAGATH_WEBHOOK_TARGET ? { webhookTarget: process.env.PAGATH_WEBHOOK_TARGET } : {}),
-    ...(declaraTelefono ? { gatewayData: { phone: requerida('PAGATH_PHONE') } } : {}),
+    ...(declaresPhone ? { gatewayData: { phone: required('PAGATH_PHONE') } } : {}),
   });
-  console.log(`Creación: ${creada.outcome}; id: ${creada.resource.id}`);
-  if (creada.resource.link) console.log(`URL de la pasarela: ${creada.resource.link}`);
-  if (creada.resource.qrCode) console.log(`QR de pago: ${creada.resource.qrCode}`);
-  const actual = await client.orders.get(creada.resource.id);
-  console.log(`Orden ${actual.resource.id}: creación ${actual.resource.creationStatus}, pago ${actual.resource.paymentStatus}`);
+  console.log(`Creación: ${created.outcome}; id: ${created.resource.id}`);
+  if (created.resource.link) console.log(`URL de la pasarela: ${created.resource.link}`);
+  if (created.resource.qrCode) console.log(`QR de pago: ${created.resource.qrCode}`);
+  const current = await client.orders.get(created.resource.id);
+  console.log(`Orden ${current.resource.id}: creación ${current.resource.creationStatus}, pago ${current.resource.paymentStatus}`);
 }
