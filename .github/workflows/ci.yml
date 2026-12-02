@@ -29,13 +29,9 @@ jobs:
           dotnet build dotnet/con-di --configuration Release
       - name: Comprobar la sintaxis del recorrido HTTP
         run: python3 -m py_compile http/recorrido.py http/receptor.py
-      # Hasta que @athendat/pagath-sdk 0.1.0-alpha esté en npm (2026-12-01) este paso falla: es esperado.
-      # Se usa `npm install` y no `npm ci` porque aún no existe un package-lock.json que resuelva el paquete
-      # publicado (no se versiona un lock generado con un tarball local). Tras publicar: generar el lock de
-      # cada ejemplo, versionarlo y cambiar `npm install` por `npm ci`.
       - name: Compilar los ejemplos TypeScript contra npm
         run: |
           set -euo pipefail
           for ejemplo in typescript/express typescript/nestjs; do
-            (cd "$ejemplo" && npm install --no-audit --no-fund && npm run typecheck && npm run build)
+            (cd "$ejemplo" && npm ci --no-audit --no-fund && npm run typecheck && npm run build)
           done
