@@ -1,13 +1,13 @@
 import { app } from './server.js';
-import { crearCliente, ejecutarRecorrido } from './recorrido.js';
+import { createClient, runWalkthrough } from './recorrido.js';
 
-const puerto = Number(process.env.PORT ?? '8080');
-const server = app.listen(puerto, '127.0.0.1', () => {
-  console.log(`Receptor: http://127.0.0.1:${puerto}/webhooks/pagath`);
+const port = Number(process.env.PORT ?? '8080');
+const server = app.listen(port, '127.0.0.1', () => {
+  console.log(`Receptor: http://127.0.0.1:${port}/webhooks/pagath`);
 });
 
 try {
-  await ejecutarRecorrido(crearCliente());
+  await runWalkthrough(createClient());
 } catch (error) {
   server.close();
   throw error;
