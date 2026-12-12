@@ -9,14 +9,16 @@ Ejemplos ejecutables del recorrido de sandbox: obtener un token, consultar las p
 | `dotnet/con-di/` | .NET con `AddPagath` y `AddPagathWebhooks`, más receptor de webhooks. |
 | `typescript/express/` | TypeScript con Express y `PagathWebhookVerifier`: recorrido de sandbox y receptor de webhooks. |
 | `typescript/nestjs/` | TypeScript con NestJS y `PagathWebhookVerifier`: recorrido de sandbox y receptor de webhooks. |
+| `go/` | Go con `net/http` y `WebhookVerifier`: recorrido de sandbox (`cmd/recorrido`) y receptor de webhooks (`cmd/receptor`). |
 
 ## Requisitos
 
 - Credenciales de sandbox y secreto de firma `whsec_`, que entrega el Administrador de Pagath (ver Primeros pasos).
-- Python 3 para `http/`; .NET SDK 10 para `dotnet/`; Node 22 o superior para `typescript/`.
+- Python 3 para `http/`; .NET SDK 10 para `dotnet/`; Node 22 o superior para `typescript/`; Go 1.26 o superior para `go/`.
 - Una URL HTTPS pública que enrute al receptor local, configurada como destino del webhook de tu aplicación.
 - Los ejemplos .NET usan el paquete `Pagath.Sdk` `0.1.0-alpha` de NuGet.
 - Los ejemplos TypeScript usan el paquete `@athendat/pagath-sdk` `0.1.0-alpha` de npm.
+- El ejemplo Go usa el módulo `github.com/athendat/pagath-sdk-go` `v0.1.0`.
 
 ## Variables de entorno
 
@@ -47,6 +49,11 @@ cd typescript/express   # o typescript/nestjs
 npm install
 npm run build
 npm start
+
+# Go (el receptor escucha en PORT, 8080 por defecto)
+cd go
+go run ./cmd/receptor    # receptor en una terminal
+go run ./cmd/recorrido   # recorrido en otra
 ```
 
 Atención: el sandbox de Transfermóvil cobra de verdad, por eso los ejemplos usan el importe mínimo, 1.00.
