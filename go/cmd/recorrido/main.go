@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strings"
 
 	pagath "github.com/athendat/pagath-sdk-go"
 )
@@ -58,7 +59,7 @@ func run(ctx context.Context) error {
 		return err
 	}
 	for _, gateway := range gateways {
-		fmt.Printf("Pasarela disponible: %s (%s)\n", gateway.Gateway, gateway.DisplayName)
+		fmt.Printf("Pasarela disponible: %s (%s), monedas: %s\n", gateway.Gateway, gateway.DisplayName, strings.Join(gateway.Currencies, ", "))
 	}
 	if len(gateways) == 0 {
 		return errors.New("tu aplicación no tiene pasarelas disponibles")
@@ -80,10 +81,11 @@ func run(ctx context.Context) error {
 	}
 
 	request := pagath.CreateOrderRequest{
-		Gateway:       selected.Gateway,
-		Reference:     reference,
-		Amount:        pagath.MustParseAmount("1.00"), // Importe mínimo: el sandbox de Transfermóvil cobra de verdad.
-		WebhookTarget: os.Getenv("PAGATH_WEBHOOK_TARGET"),
+		Gateway:   selected.Gateway,
+		Reference: reference,
+		Amount:    pagath.MustParseAmount("1.00"), // Importe mínimo: el sandbox de Transfermóvil cobra de verdad.
+		// With several currencies, choose one in PAGATH_CURRENCY; with one, it can be omitted.
+		Currency: os.Getenv("PAGATH_CURRENCY"),
 	}
 	// El teléfono solo se envía si la pasarela elegida lo declara en su GatewayData (EnZona no lo declara).
 	for _, field := range selected.GatewayData {

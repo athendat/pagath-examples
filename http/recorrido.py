@@ -57,8 +57,11 @@ def main():
     declares_phone = any(c['name'] == 'phone' for c in by_name[gateway].get('gatewayData', []))
     if declares_phone:
         order['gatewayData'] = {'phone': os.environ['PAGATH_PHONE']}
-    if os.environ.get('PAGATH_WEBHOOK_TARGET'):
-        order['webhookTarget'] = os.environ['PAGATH_WEBHOOK_TARGET']
+    # currencies lists the currencies the application can charge in with this gateway.
+    # With several, choose one in PAGATH_CURRENCY; with one, Pagath uses it and it can be omitted.
+    print('Monedas de', gateway + ':', ', '.join(by_name[gateway]['currencies']))
+    if os.environ.get('PAGATH_CURRENCY'):
+        order['currency'] = os.environ['PAGATH_CURRENCY']
     created = send_request(
         api + '/v1/payments/order', 'POST', json.dumps(order).encode(),
         {**headers, 'Content-Type': 'application/json'},
