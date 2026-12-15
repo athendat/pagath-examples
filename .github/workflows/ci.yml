@@ -53,3 +53,30 @@ jobs:
           set -euo pipefail
           go build ./...
           go vet ./...
+
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Instalar pagath-sdk desde PyPI
+        working-directory: python
+        run: |
+          set -euo pipefail
+          python -m pip install --require-hashes -r requirements.txt
+          python -m pip install mypy==1.19.1
+          python -c "import pagath; assert pagath.__version__ == '0.1.0', pagath.__version__"
+      - name: Comprobar los tipos del ejemplo Python
+        working-directory: python
+        run: python -m mypy --strict recorrido.py receptor.py comprobar.py
+      - name: Ejecutar el ejemplo Python sin credenciales
+        working-directory: python
+        run: python comprobar.py
