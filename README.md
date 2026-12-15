@@ -9,15 +9,17 @@ Ejemplos ejecutables del recorrido de sandbox: obtener un token, consultar las p
 | `dotnet/con-di/` | .NET con `AddPagath` y `AddPagathWebhooks`, más receptor de webhooks. |
 | `typescript/express/` | TypeScript con Express y `PagathWebhookVerifier`: recorrido de sandbox y receptor de webhooks. |
 | `typescript/nestjs/` | TypeScript con NestJS y `PagathWebhookVerifier`: recorrido de sandbox y receptor de webhooks. |
+| `python/` | Python con `pagath-sdk` y la biblioteca estándar: recorrido de sandbox (`recorrido.py`) y receptor de webhooks (`receptor.py`). |
 | `go/` | Go con `net/http` y `WebhookVerifier`: recorrido de sandbox (`cmd/recorrido`) y receptor de webhooks (`cmd/receptor`). |
 
 ## Requisitos
 
 - Credenciales de sandbox y secreto de firma `whsec_`, que entrega el Administrador de Pagath (ver Primeros pasos).
-- Python 3 para `http/`; .NET SDK 10 para `dotnet/`; Node 22 o superior para `typescript/`; Go 1.26 o superior para `go/`.
+- Python 3 para `http/`; Python 3.11 o superior para `python/`; .NET SDK 10 para `dotnet/`; Node 22 o superior para `typescript/`; Go 1.26 o superior para `go/`.
 - Una URL HTTPS pública que enrute al receptor local, configurada como destino del webhook de tu aplicación.
 - Los ejemplos .NET usan el paquete `Pagath.Sdk` `1.3.0` de NuGet.
 - Los ejemplos TypeScript usan el paquete `@athendat/pagath-sdk` `1.3.0` de npm.
+- El ejemplo Python usa el paquete `pagath-sdk` `0.1.0` de PyPI.
 - El ejemplo Go usa el módulo `github.com/athendat/pagath-sdk-go` `v1.0.0`.
 
 ## Variables de entorno
@@ -49,6 +51,14 @@ cd typescript/express   # o typescript/nestjs
 npm install
 npm run build
 npm start
+
+# Python (el receptor escucha en PORT, 8080 por defecto)
+cd python
+python3 -m venv .venv                                              # con pip
+.venv/bin/python -m pip install --require-hashes -r requirements.txt
+# o, con uv: uv venv && uv pip install -r requirements.txt
+.venv/bin/python receptor.py    # receptor en una terminal
+.venv/bin/python recorrido.py   # recorrido en otra
 
 # Go (el receptor escucha en PORT, 8080 por defecto)
 cd go

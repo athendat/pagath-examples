@@ -10,3 +10,6 @@ nuget.config
 .idea/
 node_modules/
 dist/
+.venv/
+venv/
+.mypy_cache/
