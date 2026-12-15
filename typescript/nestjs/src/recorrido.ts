@@ -21,13 +21,18 @@ export async function runWalkthrough(client: PagathClient): Promise<void> {
   const selected = gateways.find(item => item.gateway === name);
   if (!selected) throw new Error('La pasarela no está disponible para esta aplicación.');
 
+  // currencies lists the currencies the application can charge in with this gateway.
+  // With several, choose one in PAGATH_CURRENCY; with one, Pagath uses it and it can be omitted.
+  console.log(`Monedas de ${selected.gateway}: ${selected.currencies.join(', ')}`);
+  const currency = process.env.PAGATH_CURRENCY;
+
   // El teléfono solo se envía si la pasarela elegida lo declara en su gatewayData (EnZona no lo declara).
   const declaresPhone = selected.gatewayData.some(field => field.name === 'phone');
   const created = await client.orders.create({
     gateway: selected.gateway,
     reference: required('PAGATH_REFERENCE'),
     amount: 1.0, // Importe mínimo: el sandbox de Transfermóvil cobra de verdad.
-    ...(process.env.PAGATH_WEBHOOK_TARGET ? { webhookTarget: process.env.PAGATH_WEBHOOK_TARGET } : {}),
+    ...(currency ? { currency } : {}),
     ...(declaresPhone ? { gatewayData: { phone: required('PAGATH_PHONE') } } : {}),
   });
   console.log(`Creación: ${created.outcome}; id: ${created.resource.id}`);

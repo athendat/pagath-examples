@@ -16,9 +16,9 @@ Ejemplos ejecutables del recorrido de sandbox: obtener un token, consultar las p
 - Credenciales de sandbox y secreto de firma `whsec_`, que entrega el Administrador de Pagath (ver Primeros pasos).
 - Python 3 para `http/`; .NET SDK 10 para `dotnet/`; Node 22 o superior para `typescript/`; Go 1.26 o superior para `go/`.
 - Una URL HTTPS pública que enrute al receptor local, configurada como destino del webhook de tu aplicación.
-- Los ejemplos .NET usan el paquete `Pagath.Sdk` `0.1.0-alpha` de NuGet.
-- Los ejemplos TypeScript usan el paquete `@athendat/pagath-sdk` `0.1.0-alpha` de npm.
-- El ejemplo Go usa el módulo `github.com/athendat/pagath-sdk-go` `v0.1.0`.
+- Los ejemplos .NET usan el paquete `Pagath.Sdk` `1.3.0` de NuGet.
+- Los ejemplos TypeScript usan el paquete `@athendat/pagath-sdk` `1.3.0` de npm.
+- El ejemplo Go usa el módulo `github.com/athendat/pagath-sdk-go` `v1.0.0`.
 
 ## Variables de entorno
 
@@ -29,7 +29,7 @@ Ejemplos ejecutables del recorrido de sandbox: obtener un token, consultar las p
 | `PAGATH_REFERENCE` | Referencia única de la orden (hasta 20 caracteres); cámbiala en cada ejecución. |
 | `PAGATH_PHONE` | Teléfono de prueba. Solo se envía y solo se exige si la pasarela elegida lo declara en su `gatewayData` (Transfermóvil sí; EnZona no). |
 | `PAGATH_GATEWAY` | Opcional. Pasarela de `GET /v1/payments/gateways`; por defecto, la primera disponible. |
-| `PAGATH_WEBHOOK_TARGET` | Opcional. Target del destino de webhook; omítelo si tu aplicación tiene uno solo. |
+| `PAGATH_CURRENCY` | Opcional. Moneda de la orden, una de las `currencies` de la pasarela elegida. Hace falta si tu aplicación cobra en varias monedas con esa pasarela; con una sola, omítela. |
 
 Nunca guardes credenciales ni secretos en el código ni en el repositorio.
 

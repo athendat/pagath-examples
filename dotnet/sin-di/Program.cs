@@ -64,6 +64,10 @@ var gateway = builder.Configuration["PAGATH_GATEWAY"] ?? gateways.FirstOrDefault
 if (gateway is null || !gateways.Any(item => item.Gateway == gateway))
     throw new InvalidOperationException("La pasarela no está disponible para esta aplicación.");
 
+// Currencies lists the currencies the application can charge in with this gateway.
+// With several, choose one in PAGATH_CURRENCY; with one, Pagath uses it and it can be omitted.
+Console.WriteLine($"Monedas de {gateway}: {string.Join(", ", gateways.First(item => item.Gateway == gateway).Currencies)}");
+
 // El teléfono solo se envía si la pasarela elegida lo declara en su gatewayData (EnZona no lo declara).
 // Con GatewayData nulo, el SDK omite el campo.
 var declaresPhone = gateways.First(item => item.Gateway == gateway).GatewayData.Any(field => field.Name == "phone");
@@ -72,7 +76,7 @@ var created = await client.Orders.CreateAsync(new CreateOrderRequest<PhoneData>
     Gateway = gateway,
     Reference = Required("PAGATH_REFERENCE"),
     Amount = 1.00m, // Importe mínimo: el sandbox de Transfermóvil cobra de verdad.
-    WebhookTarget = builder.Configuration["PAGATH_WEBHOOK_TARGET"],
+    Currency = builder.Configuration["PAGATH_CURRENCY"],
     GatewayData = declaresPhone ? new PhoneData(Required("PAGATH_PHONE")) : null,
 });
 Console.WriteLine($"Creación: {created.Outcome}; id: {created.Resource.Id}");
