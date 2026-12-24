@@ -28,9 +28,9 @@ idna==3.22 \
     # via
     #   anyio
     #   httpx
-pagath-sdk==0.1.0 \
-    --hash=sha256:5184f248769ba7dc94211fc996c57991d64f2dc68a9de7d9434f344a6022f58d \
-    --hash=sha256:f3653feb2b122bc90cefa8d76800d6a5659618c1d9cec111d25e9dcb69512d19
+pagath-sdk==1.0.0 \
+    --hash=sha256:2ff1f8297ee2a0a4efafc9c11c5b16a67e42c0af3a8c9fcbd38f8bad519c50ca \
+    --hash=sha256:5f2d94f87bfc4f5428f9ebc5cd5d03cbd354938bba47f074666d3a4d127cab00
     # via -r requirements.in
 standardwebhooks==1.4.2 \
     --hash=sha256:2170492f09d5922189a33a45202b00f478051fa9f0d3dcba1bfae0fc8dc66a75 \
