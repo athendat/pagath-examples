@@ -1,13 +1,13 @@
 # Ejemplo con el SDK de Python
 
-Recorrido de sandbox y receptor de webhooks con el paquete [`pagath-sdk`](https://pypi.org/project/pagath-sdk/) `0.1.0` de PyPI. Requiere Python 3.11 o superior. Para el ejemplo sin dependencias, mira `http/`.
+Recorrido de sandbox y receptor de webhooks con el paquete [`pagath-sdk`](https://pypi.org/project/pagath-sdk/) `1.0.0` de PyPI. Requiere Python 3.11 o superior. Para el ejemplo sin dependencias, mira `http/`.
 
 | Archivo | Contenido |
 | --- | --- |
 | `recorrido.py` | Lista las pasarelas, crea una orden por 1.00 y la consulta. |
 | `receptor.py` | Receptor de webhooks con la biblioteca estándar; verifica la firma con `pagath.WebhookVerifier`. |
 | `comprobar.py` | Comprobación sin credenciales ni red: webhooks firmados y un Pagath simulado en memoria. |
-| `requirements.in`, `requirements.txt` | `pagath-sdk==0.1.0` y las dependencias resueltas, con sus hashes. |
+| `requirements.in`, `requirements.txt` | `pagath-sdk==1.0.0` y las dependencias resueltas, con sus hashes. |
 
 ## Instalar
 

@@ -73,7 +73,7 @@ jobs:
           set -euo pipefail
           python -m pip install --require-hashes -r requirements.txt
           python -m pip install mypy==1.19.1
-          python -c "import pagath; assert pagath.__version__ == '0.1.0', pagath.__version__"
+          python -c "import pagath; assert pagath.__version__ == '1.0.0', pagath.__version__"
       - name: Comprobar los tipos del ejemplo Python
         working-directory: python
         run: python -m mypy --strict recorrido.py receptor.py comprobar.py

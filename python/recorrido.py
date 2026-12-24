@@ -6,12 +6,14 @@ from decimal import Decimal
 
 from pagath import (
     Client,
+    CreationStatus,
     Environment,
     Order,
     PagathError,
     PagathNotFoundError,
     PagathOutcomeUnknownError,
     PagathValidationError,
+    PaymentStatus,
 )
 
 
@@ -52,6 +54,8 @@ def create_or_recover(client: Client, env: Mapping[str, str]) -> Order:
             # With several currencies, choose one in PAGATH_CURRENCY; with one, it can be omitted.
             currency=env.get("PAGATH_CURRENCY") or None,
             gateway_data=gateway_data,
+            # Optional, and only for gateways that send the payer back or for the payment page.
+            return_url=env.get("PAGATH_RETURN_URL") or None,
         )
     except PagathOutcomeUnknownError:
         # Pagath may have created the order: query it by reference before doing anything else.
@@ -70,11 +74,28 @@ def create_or_recover(client: Client, env: Mapping[str, str]) -> Order:
 
     order = created.resource
     print(f"Creación: {created.outcome}; id: {order.id}")
-    if order.link:
-        print(f"URL de la pasarela: {order.link}")
-    if order.qr_code:
-        print(f"QR de pago: {order.qr_code}")
     return order
+
+
+def show_payment_instructions(order: Order) -> None:
+    """Say what to present to the payer: payment_page_url or else link, and/or the qr_code."""
+    if order.creation_status == CreationStatus.REJECTED:
+        print("La orden fue rechazada: no hay nada que presentar al pagador.")
+        return
+    if order.payment_status not in (None, PaymentStatus.PENDING):
+        print(f"Estado del pago: {order.payment_status}. No hay nada que presentar al pagador.")
+        return
+    url = order.payment_page_url or order.link
+    if url:
+        # payment_page_url carries a secret token of the order: only for this payer, never in persistent logs.
+        print(f"Presenta al pagador esta URL: {url}")
+    if order.qr_code:
+        print(f"Presenta al pagador este código QR: {order.qr_code}")
+    if not url and not order.qr_code:
+        print(
+            "Todavía no hay instrucciones de pago: consulta la orden otra vez al cabo de un momento. "
+            "No crees otro cobro."
+        )
 
 
 def run(client: Client, env: Mapping[str, str]) -> None:
@@ -84,6 +105,7 @@ def run(client: Client, env: Mapping[str, str]) -> None:
         f"Orden {current.id}: pasarela {current.gateway}, importe {current.amount} {current.currency}, "
         f"creación {current.creation_status}, pago {current.payment_status}"
     )
+    show_payment_instructions(current)
 
 
 def main() -> None:
