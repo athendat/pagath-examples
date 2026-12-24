@@ -68,6 +68,9 @@ if (gateway is null || !gateways.Any(item => item.Gateway == gateway))
 // With several, choose one in PAGATH_CURRENCY; with one, Pagath uses it and it can be omitted.
 Console.WriteLine($"Monedas de {gateway}: {string.Join(", ", gateways.First(item => item.Gateway == gateway).Currencies)}");
 
+// Optional, and only for gateways that send the payer back or for the payment page. When null, the SDK omits it.
+var returnUrl = builder.Configuration["PAGATH_RETURN_URL"] is { Length: > 0 } value ? value : null;
+
 // El teléfono solo se envía si la pasarela elegida lo declara en su gatewayData (EnZona no lo declara).
 // Con GatewayData nulo, el SDK omite el campo.
 var declaresPhone = gateways.First(item => item.Gateway == gateway).GatewayData.Any(field => field.Name == "phone");
@@ -77,13 +80,27 @@ var created = await client.Orders.CreateAsync(new CreateOrderRequest<PhoneData>
     Reference = Required("PAGATH_REFERENCE"),
     Amount = 1.00m, // Importe mínimo: el sandbox de Transfermóvil cobra de verdad.
     Currency = builder.Configuration["PAGATH_CURRENCY"],
+    ReturnUrl = returnUrl,
     GatewayData = declaresPhone ? new PhoneData(Required("PAGATH_PHONE")) : null,
 });
 Console.WriteLine($"Creación: {created.Outcome}; id: {created.Resource.Id}");
-if (created.Resource.Link is not null) Console.WriteLine($"URL de la pasarela: {created.Resource.Link}");
-if (created.Resource.QrCode is not null) Console.WriteLine($"QR de pago: {created.Resource.QrCode}");
 var current = (await client.Orders.GetAsync(created.Resource.Id)).Resource;
 Console.WriteLine($"Orden {current.Id}: creación {current.CreationStatus}, pago {current.PaymentStatus}");
+
+// What to present to the payer: PaymentPageUrl or else Link, and/or the QrCode.
+var payUrl = current.PaymentPageUrl ?? current.Link;
+if (current.CreationStatus == CreationStatus.Rejected)
+    Console.WriteLine("La orden fue rechazada: no hay nada que presentar al pagador.");
+else if (current.PaymentStatus is not null && current.PaymentStatus != PaymentStatus.Pending)
+    Console.WriteLine($"Estado del pago: {current.PaymentStatus}. No hay nada que presentar al pagador.");
+else if (payUrl is null && current.QrCode is null)
+    Console.WriteLine("Todavía no hay instrucciones de pago: consulta la orden otra vez al cabo de un momento. No crees otro cobro.");
+else
+{
+    // PaymentPageUrl carries a secret token of the order: only for this payer, never in persistent logs.
+    if (payUrl is not null) Console.WriteLine($"Presenta al pagador esta URL: {payUrl}");
+    if (current.QrCode is not null) Console.WriteLine($"Presenta al pagador este código QR: {current.QrCode}");
+}
 
 await app.WaitForShutdownAsync();
 

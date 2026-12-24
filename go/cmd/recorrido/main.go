@@ -2,6 +2,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -86,6 +87,8 @@ func run(ctx context.Context) error {
 		Amount:    pagath.MustParseAmount("1.00"), // Importe mínimo: el sandbox de Transfermóvil cobra de verdad.
 		// With several currencies, choose one in PAGATH_CURRENCY; with one, it can be omitted.
 		Currency: os.Getenv("PAGATH_CURRENCY"),
+		// Optional, and only for gateways that send the payer back or for the payment page. When empty, it is not sent.
+		ReturnURL: os.Getenv("PAGATH_RETURN_URL"),
 	}
 	// El teléfono solo se envía si la pasarela elegida lo declara en su GatewayData (EnZona no lo declara).
 	for _, field := range selected.GatewayData {
@@ -104,17 +107,36 @@ func run(ctx context.Context) error {
 	}
 	order := created.Resource
 	fmt.Printf("Creación: %s; id: %s\n", created.Outcome, order.ID)
-	if order.Link != "" {
-		fmt.Printf("URL de la pasarela: %s\n", order.Link)
-	}
-	if order.QRCode != "" {
-		fmt.Printf("QR de pago: %s\n", order.QRCode)
-	}
 
 	current, err := client.Orders.Get(ctx, order.ID)
 	if err != nil {
 		return err
 	}
 	fmt.Printf("Orden %s: creación %s, pago %s\n", current.ID, current.CreationStatus, current.PaymentStatus)
+	showPaymentInstructions(current)
 	return nil
+}
+
+// showPaymentInstructions says what to present to the payer: PaymentPageURL or else Link, and/or the QRCode.
+func showPaymentInstructions(order *pagath.Order) {
+	if order.CreationStatus == pagath.CreationStatusRejected {
+		fmt.Println("La orden fue rechazada: no hay nada que presentar al pagador.")
+		return
+	}
+	if order.PaymentStatus != "" && order.PaymentStatus != pagath.PaymentStatusPending {
+		fmt.Printf("Estado del pago: %s. No hay nada que presentar al pagador.\n", order.PaymentStatus)
+		return
+	}
+	payURL := cmp.Or(order.PaymentPageURL, order.Link)
+	if payURL == "" && order.QRCode == "" {
+		fmt.Println("Todavía no hay instrucciones de pago: consulta la orden otra vez al cabo de un momento. No crees otro cobro.")
+		return
+	}
+	// PaymentPageURL carries a secret token of the order: only for this payer, never in persistent logs.
+	if payURL != "" {
+		fmt.Printf("Presenta al pagador esta URL: %s\n", payURL)
+	}
+	if order.QRCode != "" {
+		fmt.Printf("Presenta al pagador este código QR: %s\n", order.QRCode)
+	}
 }

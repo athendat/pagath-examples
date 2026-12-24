@@ -17,10 +17,10 @@ Ejemplos ejecutables del recorrido de sandbox: obtener un token, consultar las p
 - Credenciales de sandbox y secreto de firma `whsec_`, que entrega el Administrador de Pagath (ver Primeros pasos).
 - Python 3 para `http/`; Python 3.11 o superior para `python/`; .NET SDK 10 para `dotnet/`; Node 22 o superior para `typescript/`; Go 1.26 o superior para `go/`.
 - Una URL HTTPS pública que enrute al receptor local, configurada como destino del webhook de tu aplicación.
-- Los ejemplos .NET usan el paquete `Pagath.Sdk` `1.3.0` de NuGet.
-- Los ejemplos TypeScript usan el paquete `@athendat/pagath-sdk` `1.3.0` de npm.
-- El ejemplo Python usa el paquete `pagath-sdk` `0.1.0` de PyPI.
-- El ejemplo Go usa el módulo `github.com/athendat/pagath-sdk-go` `v1.0.0`.
+- Los ejemplos .NET usan el paquete `Pagath.Sdk` `1.4.0` de NuGet.
+- Los ejemplos TypeScript usan el paquete `@athendat/pagath-sdk` `1.4.0` de npm.
+- El ejemplo Python usa el paquete `pagath-sdk` `1.0.0` de PyPI.
+- El ejemplo Go usa el módulo `github.com/athendat/pagath-sdk-go` `v1.1.0`.
 
 ## Variables de entorno
 
