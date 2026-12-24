@@ -32,8 +32,17 @@ Ejemplos ejecutables del recorrido de sandbox: obtener un token, consultar las p
 | `PAGATH_PHONE` | Teléfono de prueba. Solo se envía y solo se exige si la pasarela elegida lo declara en su `gatewayData` (Transfermóvil sí; EnZona no). |
 | `PAGATH_GATEWAY` | Opcional. Pasarela de `GET /v1/payments/gateways`; por defecto, la primera disponible. |
 | `PAGATH_CURRENCY` | Opcional. Moneda de la orden, una de las `currencies` de la pasarela elegida. Hace falta si tu aplicación cobra en varias monedas con esa pasarela; con una sola, omítela. |
+| `PAGATH_RETURN_URL` | Opcional. Dirección a la que vuelve el pagador (`returnUrl`); solo se envía si la defines. Solo la admiten las pasarelas cuyo `capabilities.payerReturns` no es `none`, o las aplicaciones que usan la página de pago; en otro caso (como Transfermóvil en el flujo directo) Pagath responde `422 operation_not_supported`. EnZona la exige en el flujo directo, salvo que tu aplicación tenga un retorno configurado. |
 
 Nunca guardes credenciales ni secretos en el código ni en el repositorio.
+
+## Qué presentar al pagador
+
+Presenta `paymentPageUrl` y, si no viene, `link`; o el `qrCode`. Una orden `created` puede llegar sin ninguno de los tres: consulta la orden otra vez al cabo de un momento y no crees otro cobro.
+
+`paymentPageUrl` lleva un token secreto de la orden: es solo para ese pagador y no debe quedar en logs persistentes. Los ejemplos la muestran en la consola.
+
+Un `201` no significa que la orden esté pagada: solo `paymentStatus` = `paid` confirma el cobro. Con un `202` (creación en curso o incierta), un `5xx`, un tiempo agotado o un corte al crear, no cambies `PAGATH_REFERENCE`: consulta la orden, o repite con la misma referencia y los mismos datos. Ver [Recuperar una operación incierta](https://docs.pagath.cu/guias/recuperar-operacion-incierta/).
 
 ## Ejecutar
 
