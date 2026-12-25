@@ -1,12 +1,13 @@
 """Offline checks of the example code: no credentials and no network.
 
-It runs the receiver with signed webhooks and the journey against a fake Pagath
+It runs the receiver with signed webhooks, and the journey and the payer's return against a fake Pagath
 (an httpx transport that answers in memory). The secrets are generated here.
 """
 import base64
 import contextlib
 import io
 import json
+import logging
 import os
 import threading
 import urllib.error
@@ -22,6 +23,7 @@ from pagath import Client, Environment, WebhookVerifier
 
 import receptor
 import recorrido
+import retorno
 
 PAYMENT = (
     b'{"schemaVersion":"v1","eventId":"event-1","eventType":"payment.succeeded",'
@@ -140,7 +142,44 @@ def check_journey() -> None:
     print("Recorrido: orden creada, teléfono solo si la pasarela lo declara y POST incierto resuelto sin repetirlo.")
 
 
+def check_payer_return() -> None:
+    calls: list[str] = []
+    answers = {"complete": 200, "cancel": 200}
+
+    def pagath(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/oauth/token":
+            return httpx.Response(200, json={"access_token": "t", "token_type": "Bearer", "expires_in": 3600})
+        action = request.url.path.removeprefix("/v1/payments/order/o-1/")
+        calls.append(action)
+        if answers[action] != 200:
+            return httpx.Response(answers[action], json={"status": answers[action], "code": "gateway_unavailable"})
+        paid = "paid" if action == "complete" else "canceled"
+        return httpx.Response(200, json={**FakePagath(gateway_data=[]).order(), "paymentStatus": paid})
+
+    with Client(
+        environment=Environment.SANDBOX, client_id="id", client_secret="secret",
+        http_client=httpx.Client(transport=httpx.MockTransport(pagath)),
+    ) as client:
+        app = retorno.make_app(client, {"o-1": "REF-1"})
+        app.logger.setLevel(logging.CRITICAL)
+        web = app.test_client()
+
+        def visit(query: str) -> tuple[int, str | None]:
+            response = web.get(f"/pedidos/volver?{query}")
+            return response.status_code, response.headers.get("Location")
+
+        page = (302, "/pedidos/REF-1")
+        assert visit("orderId=o-1&payerReturn=return") == page and calls == ["complete"]
+        assert visit("orderId=o-1&payerReturn=cancel") == page and calls == ["complete", "cancel"]
+        assert visit("orderId=o-1") == page and len(calls) == 2, "sin payerReturn no se llama a Pagath"
+        assert visit("orderId=otra&payerReturn=return") == (404, None) and len(calls) == 2
+        answers["complete"] = 502
+        assert visit("orderId=o-1&payerReturn=return") == page and len(calls) == 3, "un 502 no rompe la redirección"
+    print("Retorno: completa, cancela, rechaza una orden ajena y redirige aunque Pagath falle.")
+
+
 if __name__ == "__main__":
     check_receiver()
     check_journey()
+    check_payer_return()
     print("Comprobaciones correctas.")
