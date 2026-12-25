@@ -7,10 +7,11 @@ Ejemplos ejecutables del recorrido de sandbox: obtener un token, consultar las p
 | `http/` | Recorrido HTTP (`recorrido.py`) y receptor de webhooks (`receptor.py`) con Python 3, sin dependencias. |
 | `dotnet/sin-di/` | .NET con `PagathClient` y `PagathWebhookVerifier` construidos a mano, más receptor de webhooks. |
 | `dotnet/con-di/` | .NET con `AddPagath` y `AddPagathWebhooks`, más receptor de webhooks. |
-| `typescript/express/` | TypeScript con Express y `PagathWebhookVerifier`: recorrido de sandbox y receptor de webhooks. |
+| `dotnet/retorno/` | .NET con Minimal API: crea una orden, recibe al pagador cuando vuelve y la completa o la cancela. |
+| `typescript/express/` | TypeScript con Express y `PagathWebhookVerifier`: recorrido de sandbox, receptor de webhooks y retorno del pagador (`src/retorno.ts`). |
 | `typescript/nestjs/` | TypeScript con NestJS y `PagathWebhookVerifier`: recorrido de sandbox y receptor de webhooks. |
-| `python/` | Python con `pagath-sdk` y la biblioteca estándar: recorrido de sandbox (`recorrido.py`) y receptor de webhooks (`receptor.py`). |
-| `go/` | Go con `net/http` y `WebhookVerifier`: recorrido de sandbox (`cmd/recorrido`) y receptor de webhooks (`cmd/receptor`). |
+| `python/` | Python con `pagath-sdk` y la biblioteca estándar: recorrido de sandbox (`recorrido.py`) y receptor de webhooks (`receptor.py`). Con Flask, el retorno del pagador (`retorno.py`). |
+| `go/` | Go con `net/http` y `WebhookVerifier`: recorrido de sandbox (`cmd/recorrido`), receptor de webhooks (`cmd/receptor`) y retorno del pagador (`cmd/retorno`). |
 
 ## Requisitos
 
@@ -76,6 +77,21 @@ go run ./cmd/recorrido   # recorrido en otra
 ```
 
 Atención: el sandbox de Transfermóvil cobra de verdad, por eso los ejemplos usan el importe mínimo, 1.00.
+
+## Retorno del pagador
+
+Los ejemplos de retorno recorren un pago con una pasarela que redirige, como EnZona: crean una orden de 10.00, muestran el enlace de pago y esperan al pagador en `http://localhost:8080/pedidos/volver`. Cuando vuelve, completan la orden (`payerReturn=return`) o la cancelan (`payerReturn=cancel`) y redirigen a la página del pedido, que es de tu tienda y aquí responde `404`. La explicación está en [Completar un pago](https://docs.pagath.cu/guias/completar-pago/).
+
+Usan `enzona-emulada`, que no mueve dinero: dala de alta en tu aplicación ([Pasarelas emuladas](https://docs.pagath.cu/pasarelas/emuladas/)). Necesitan `PAGATH_CLIENT_ID`, `PAGATH_CLIENT_SECRET` y `PAGATH_REFERENCE`; con `PORT` cambias el puerto.
+
+```bash
+dotnet run --project dotnet/retorno                                        # .NET
+(cd typescript/express && npm install && npm run build && npm run start:retorno)   # TypeScript
+(cd go && go run ./cmd/retorno)                                            # Go
+(cd python && .venv/bin/python retorno.py)                                 # Python, con el entorno ya instalado
+```
+
+Comprueba en la salida la línea `Completar <referencia>: paid`. La emulada confirma y completa a la vez cuando apruebas, así que ver la orden pagada no demuestra que tu código la complete.
 
 ## Licencia
 

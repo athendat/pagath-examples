@@ -6,8 +6,9 @@ Recorrido de sandbox y receptor de webhooks con el paquete [`pagath-sdk`](https:
 | --- | --- |
 | `recorrido.py` | Lista las pasarelas, crea una orden por 1.00 y la consulta. |
 | `receptor.py` | Receptor de webhooks con la biblioteca estándar; verifica la firma con `pagath.WebhookVerifier`. |
+| `retorno.py` | Con Flask: crea una orden con `enzona-emulada`, recibe al pagador cuando vuelve y la completa o la cancela. |
 | `comprobar.py` | Comprobación sin credenciales ni red: webhooks firmados y un Pagath simulado en memoria. |
-| `requirements.in`, `requirements.txt` | `pagath-sdk==1.0.0` y las dependencias resueltas, con sus hashes. |
+| `requirements.in`, `requirements.txt` | `pagath-sdk==1.0.0`, `flask` (solo para `retorno.py`) y las dependencias resueltas, con sus hashes. |
 
 ## Instalar
 
@@ -39,6 +40,12 @@ El receptor escucha en `PORT` (8080 por defecto), en `/webhooks/pagath`, y neces
 
 ```bash
 .venv/bin/python receptor.py
+```
+
+El retorno del pagador escucha en `PORT` (8080 por defecto), en `/pedidos/volver`, y necesita las mismas credenciales y `PAGATH_REFERENCE`:
+
+```bash
+.venv/bin/python retorno.py
 ```
 
 Si la creación de la orden termina con un resultado incierto, el recorrido consulta la orden por su referencia y no repite el envío. Un importe siempre es un `Decimal`, nunca un `float`.
